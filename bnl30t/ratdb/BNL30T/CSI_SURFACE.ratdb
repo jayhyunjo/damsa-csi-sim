@@ -1,0 +1,92 @@
+// Optional ground-surface definitions for the CsI crystal.
+//
+// NOT used by practice.geo. These exist so the surface-finish systematic can
+// be measured instead of guessed: practice_ground.geo attaches one of them as
+// a G4LogicalSkinSurface on the crystal.
+//
+// Without any of this, Geant4 falls back to its own defaults -- set in
+// G4OpBoundaryProcess.cc before any surface lookup -- which are
+// model = glisur, finish = polished, type = dielectric_dielectric.
+// So the baseline configuration is a PERFECTLY POLISHED crystal.
+//
+// With the glisur model, `polish` is the roughness knob: 1.0 is smooth,
+// smaller is rougher. ratpac's own default elsewhere is 0.1.
+
+{
+name: "OPTICS",
+index: "csi_ground_mild",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+surface: 1,
+model: "glisur",
+finish: "ground",
+type: "dielectric_dielectric",
+polish: 0.9,
+PROPERTY_LIST: [],
+}
+
+{
+name: "OPTICS",
+index: "csi_ground_rough",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+surface: 1,
+model: "glisur",
+finish: "ground",
+type: "dielectric_dielectric",
+polish: 0.1,
+PROPERTY_LIST: [],
+}
+
+// ratpac requires a MATERIAL entry with the same index as every OPTICS entry
+// (Materials.cc asserts on it), even for pure surface definitions. These are
+// placeholders that are never placed in the geometry.
+
+{
+name: "OPTICS",
+index: "csi_ground_mid",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+surface: 1,
+model: "glisur",
+finish: "ground",
+type: "dielectric_dielectric",
+polish: 0.5,
+PROPERTY_LIST: [],
+}
+
+{
+name: "MATERIAL",
+index: "csi_ground_mid",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.0,
+nelements: 1,
+nmaterials: 0,
+elements: ["Potassium"],
+elemprop: [1.0],
+}
+
+{
+name: "MATERIAL",
+index: "csi_ground_mild",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.0,
+nelements: 1,
+nmaterials: 0,
+elements: ["Potassium"],
+elemprop: [1.0],
+}
+
+{
+name: "MATERIAL",
+index: "csi_ground_rough",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+density: 1.0,
+nelements: 1,
+nmaterials: 0,
+elements: ["Potassium"],
+elemprop: [1.0],
+}

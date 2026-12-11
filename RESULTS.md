@@ -79,6 +79,43 @@ the Sr-90 mean, which inflated that spread).
    agreeing to 1.4%. eta(C)/eta(G) = 0.337 vs the nominal emission-weighted
    datasheet PDE of 0.314, agreeing to 7%.
 
+## Surface finish: measured, and bidirectional
+
+The crystal boundary in the baseline is **perfectly polished**, and not by
+choice. Three confirmations:
+
+  1. `practice.geo` has no `surface:` field on the crystal, so GeoSolidFactory
+     never creates a G4LogicalSkinSurface.
+  2. `finish: "ground"` in the OPTICS entry is inert -- Materials.cc only reads
+     `finish` inside `if (isOpticalSurface)`, which needs `surface: 1`.
+  3. G4OpBoundaryProcess.cc:312-314 sets `fModel = glisur; fFinish = polished;`
+     BEFORE the surface lookup, and overrides them only if a surface is found.
+
+(David's deck says "changed Finish to ground from default" -- same trap. His
+runs were polished too.)
+
+BNL30T/CSI_SURFACE.ratdb + practice_ground_*.geo now attach a real ground skin
+surface so this can be measured rather than assumed:
+
+| surface | polish | eta | eta rel | LY mean | LY shift |
+|---------|--------|---------|---------|---------|----------|
+| polished (baseline) | -   | 0.01141 | 1.000 | 2228 | +0.0% |
+| ground  | 0.9 | 0.01296 | 1.136 | 1959 | -12.1% |
+| ground  | 0.5 | 0.01184 | 1.038 | 2174 | -2.4% |
+| ground  | 0.1 | 0.01011 | 0.887 | 2544 | +14.2% |
+
+**This is non-monotonic, and it is physical.** In a perfect rectangular box TIR
+conserves direction cosines, so the ~45% of photons outside every escape cone
+stay trapped forever. Mild roughness breaks that and releases trapped light
+near the readout face, only 10 mm from the source, so eta goes UP 14%. Heavy
+roughness randomises directions and the light diffuses out the sides over the
+120 mm length before reaching the SiPM, so eta goes DOWN 11%.
+
+=> surface finish is a **two-sided -12 / +14%** systematic, NOT the one-sided
+upward term previously assumed. The earlier claim that "every unquantified
+term pushes the same way, so 2228 is a floor" was wrong on this point; the
+crystal-SiPM gap is still one-sided up, but surface finish is not.
+
 ## Systematics (listed, not corrected)
 
 | source | rough size |
@@ -90,7 +127,7 @@ the Sr-90 mean, which inflated that spread).
 | Source standoff (contact vs 6 mm) | 5% |
 | MC statistics | 2% |
 | CsI ABSLENGTH / RSLENGTH / Birks still EJ-230 + LAB+PPO placeholders | not quantified |
-| Crystal surface finish (Geant4 default polished) | not quantified |
+| Crystal surface finish (polished vs ground, measured) | -12 / +14% |
 | Optical coupling (air gap assumed; grease would change eta a lot) | not quantified |
 
 Quadrature sum of the quantified two-sided terms: **24%**.
