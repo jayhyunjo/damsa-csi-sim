@@ -1,6 +1,6 @@
 # Corrections to the CsI light-yield simulation
 
-Branch `fix-sr90-spectrum`. Everything here is additive and self-contained:
+Everything here is additive and self-contained:
 the new tables live in `bnl30t/ratdb/BNL30T/`, which ratpac-two loads
 automatically as the experiment directory, so **no stock ratpac-two ratdb file
 needs to be overwritten any more** (the old README step 2 is obsolete).

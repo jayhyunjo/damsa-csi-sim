@@ -20,7 +20,7 @@ The setup is a 10 x 10 x 120 mm CsI bar, unwrapped, with a 6 x 6 mm Hamamatsu
 S13360-6075CS SiPM on one end face and a Sr-90 source resting on the crystal
 10 mm from the readout end.
 
-Branch `fix-sr90-spectrum` contains a substantially corrected configuration;
+The simulation configuration was substantially corrected in December 2026 —
 see `CORRECTIONS.md` for what changed and `RESULTS.md` for the numbers.
 
 ---
@@ -98,9 +98,6 @@ bnl30t/
   analysis/
     make_sr90_spectrum.py        # regenerates the Sr90Y90*.ratdb tables
     analyze.py                   # extracts eta, <E_dep> and the light yield
-ratpac-two/ratdb/                # LEGACY: the original approach of patching
-changes_vs_v2.1.1.diff           #   stock ratdb files. Kept for reference only;
-                                 #   not needed and not used by the macros below.
 CORRECTIONS.md                   # what was wrong and what was changed
 RESULTS.md                       # current numbers, scans and validations
 ```
