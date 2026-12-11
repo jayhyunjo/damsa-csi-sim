@@ -1,0 +1,4 @@
+*.root
+*.ntuple
+rat.*.log
+run/

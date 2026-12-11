@@ -1,0 +1,30 @@
+// Cesium element + CsI crystal material.
+// Self-contained: these live in the BNL30T experiment directory so that the
+// stock ratpac-two ELEMENTS.ratdb / MATERIALS.ratdb do NOT need to be
+// overwritten. ("Iodine" is already defined in stock ratpac-two.)
+
+{
+name: "ELEMENT",
+index: "Cesium",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+
+SYMBOL: "Cs",
+z: 55,
+a: 132.90545,
+}
+
+{
+name: "MATERIAL",
+index: "CsI_crystal",
+valid_begin: [0, 0],
+valid_end: [0, 0],
+
+// From datasheet
+density: 4.51,
+
+nelements: 2,
+nmaterials: 0,
+elements: ["Cesium", "Iodine"],
+elemprop: [0.5115, 0.4885],
+}

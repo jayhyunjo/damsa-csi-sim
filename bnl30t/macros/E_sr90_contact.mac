@@ -1,0 +1,42 @@
+# E: as C, source resting on the crystal face
+#
+# Standoff systematic: source at z=5.1 mm (touching) instead of z=11 mm.
+#
+# Batch (no /vis). Writes E_sr90_contact.ntuple.root
+# Run from a directory containing BNL30T/ :
+#   source $RATPAC/ratpac.sh && rat -o E_sr90_contact.ntuple.root macros/E_sr90_contact.mac
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "BNL30T"
+/rat/db/set DETECTOR geo_file "BNL30T/practice.geo"
+
+# SiPM footprint: 6x6 mm face, matching HPK S13360-6075CS
+/rat/db/set PMT[lappd] width 3.0
+/rat/db/set PMT[lappd] thick 0.25
+/rat/db/set PMT[lappd] glass_thickness 0.01
+
+# Photon detection efficiency vs wavelength.  Datasheet HPK S13360-*075* curve.
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_option "wavelength"
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value1 [275,300,325,350,375,400,425,450,475,500,525,550,575,600,625,650,675,700,725,750,775,800,825,850,875,900]
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value2 [0.04,0.27,0.32,0.35,0.39,0.45,0.47,0.498,0.5,0.49,0.46,0.41,0.37,0.32,0.295,0.25,0.21,0.19,0.17,0.14,0.12,0.1,0.08,0.065,0.05,0.045]
+
+/run/initialize
+
+# No DAQ/trigger processor: every MC event is written untriggered, so the
+# 16 PE threshold is applied offline in analysis/analyze.py where it can be
+# iterated self-consistently against the light yield being measured.
+/rat/proc count
+/rat/procset update 1000
+/rat/proclast outntuple
+/rat/procset include_untriggered_events 1
+
+# ---- source ----
+/generator/add combo spectrum:point:poisson
+# VertexGen_Spectrum: isotropic, KE sampled from SPECTRUM[Sr90Y90]
+# (see BNL30T/Sr90Y90.ratdb, built by analysis/make_sr90_spectrum.py)
+/generator/vtx/set e- Sr90Y90
+/generator/pos/set 0.0 -50.0 5.1
+
+/run/beamOn 30000
