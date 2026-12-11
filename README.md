@@ -215,11 +215,3 @@ Every `OPTICS` entry needs a `MATERIAL` entry with the same index, even for a
 pure surface definition — `Materials.cc` asserts on it. This is why
 `CSI_SURFACE.ratdb` carries placeholder materials that are never placed in the
 geometry.
-
----
-
-## Contacts
-
-- David Garcia (RPI), `garcid5@rpi.edu` — original simulation
-- Gannon Lawley — bench measurements
-- Jay Hyun Jo (BNL), `zephyrs37@gmail.com` — corrections on this branch
