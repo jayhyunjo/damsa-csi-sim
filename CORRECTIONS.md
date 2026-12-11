@@ -80,6 +80,27 @@ Since LY ~ 1/eta ~ 1/PDE this is a factor of 2 on the final answer. Macros A-E
 use the datasheet curve; macro F repeats C with the halved curve so the two can
 be compared against the quoted eta = 0.0080.
 
+## 6. Absorption length was a plastic-scintillator value
+
+The file carried `ABSLENGTH = 1200 mm` flat, with the original author's own
+comment `//FIXME using EJ-230 attenuation since no listed value for EJ-228`
+-- i.e. an EJ-230 **plastic scintillator** number standing in for CsI.
+
+Absorption length is a fixed material property, so this is not a tunable knob;
+the point is simply that the value in the file was never a CsI value. Replaced
+with **330 mm**, the measured decay length for 310 nm light in CsI
+(arXiv:hep-ex/0105006). Undoped CsI's absorption bands lie below 300 nm, so the
+310 nm fast component propagates with little self-absorption -- CsI really is
+fairly transparent at its own emission wavelength.
+
+Effect on the result: **+8%** on the extracted light yield (2049 -> 2204).
+Worth fixing, but far smaller than the crystal-SiPM gap.
+
+Two caveats are written into the ratdb comment: it is a literature analogue
+rather than a measurement of these crystals (vendor transmission data would be
+better), and the steep rise in absorption below 300 nm is deliberately not
+modelled, which is a further ~10% one-directional reduction in eta.
+
 ## Not fixed -- still placeholders
 
 Flagged as `FIXME` in the original and left alone because no measured CsI
@@ -87,7 +108,6 @@ values were available. All of these feed eta:
 
 | property | current value | provenance |
 |---|---|---|
-| `ABSLENGTH` | 1200 mm flat | EJ-230 plastic scintillator |
 | `RSLENGTH` | | LAB+PPO |
 | `SCINTMOD` (Birks) | 0.074 mm/MeV | LAB+PPO |
 | `SCINTWAVEFORM` | single 1.4 ns | real pure CsI has a few-to-tens-of-ns fast component plus a us-scale slow one |

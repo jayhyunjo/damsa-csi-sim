@@ -8,24 +8,48 @@ ratpac-two 2.3.0-29-g27966eb, Geant4 11.2.1. Seven configs, 30k events each
 Sr-90/Y-90 beta spectrum (first-forbidden unique), isotropic emission, source
 resting on the crystal face, HPK S13360-6075CS datasheet PDE curve.
 
-    eta                        = 0.01238
-    <E_dep> above threshold    = 1.247 MeV
+    eta                        = 0.01141
+    <E_dep> above threshold    = 1.231 MeV
     threshold                  = 16 PE at the MEASURED light-yield scale
                                  (fixed-point iterated, not the sim's LY=3500)
 
-| crystal | <N_PE> | LY old | LY new |
-|---------|--------|--------|--------|
-| 4.1.2   | 28.41  | 2670   | 1841   |
-| 4.1.3   | 30.62  | 2878   | 2088   |
-| 4.1.4   | 33.71  | 3168   | 2453   |
-| 4.2.1   | 29.29  | 2753   | 1944   |
-| 4.2.2   | 30.20  | 2838   | 2035   |
-| 4.3.3   | 30.97  | 2911   | 2112   |
-| 4.3.4   | 31.51  | 2961   | 2184   |
-| 4.4.2   | 28.33  | 2663   | 1836   |
-| 4.4.4   | 29.63  | 2785   | 1966   |
-| **mean**|        | **2847** | **2051** |
-| rms     |        | 149    | 180    |
+(ABSLENGTH now 330 mm, see below. The earlier 2051 used the 1200 mm EJ-230
+placeholder.)
+
+| crystal | <N_PE> | LY old | LY final |
+|---------|--------|--------|----------|
+| 4.1.2   | 28.41  | 2670   | 2024 |
+| 4.1.3   | 30.62  | 2878   | 2267 |
+| 4.1.4   | 33.71  | 3168   | 2611 |
+| 4.2.1   | 29.29  | 2753   | 2109 |
+| 4.2.2   | 30.20  | 2838   | 2204 |
+| 4.3.3   | 30.97  | 2911   | 2293 |
+| 4.3.4   | 31.51  | 2961   | 2365 |
+| 4.4.2   | 28.33  | 2663   | 2018 |
+| 4.4.4   | 29.63  | 2785   | 2163 |
+| **mean**|        | **2847** | **2228** |
+| rms     |        | 149    | 175  |
+
+### Generator validated against DECAY0
+
+The analytic SPECTRUM[Sr90Y90] was cross-checked against ratpac's DECAY0
+tables (macros I_Sr90.mac + I_Y90.mac, combined 50/50, identical geometry).
+DECAY0 uses near-allowed shapes (SCorF tilts -0.032 and -0.0078) rather than
+the first-forbidden unique factor used in make_sr90_spectrum.py.
+
+| | <KE> per beta | eta | <E_dep>\|thr | LY mean |
+|---|---|---|---|---|
+| analytic SPECTRUM[Sr90Y90] | 0.5852 MeV | 0.01141 | 1.2308 | 2228 |
+| DECAY0 Sr90+Y90 50/50      | 0.5681 MeV | 0.01144 | 1.2346 | 2213 |
+| literature mean per beta   | 0.5653 MeV | - | - | - |
+
+DECAY0 reproduces the literature mean to 0.5%; the analytic spectrum is 3.5%
+high. But the two agree on the final light yield to **0.7%**, because the 16 PE
+threshold removes the low-energy region where the shapes differ most.
+
+=> the beta-shape systematic is **<1%**, not the 9% previously estimated from
+the C/D bracket (the "allowed" variant D was itself a poor model, 10% low on
+the Sr-90 mean, which inflated that spread).
 
 ## All configs
 
@@ -61,7 +85,7 @@ resting on the crystal face, HPK S13360-6075CS datasheet PDE curve.
 |--------|-----------|
 | PDE digitisation on the 280-340 nm edge (+-30%) | 20% |
 | SiPM crosstalk present in <N_PE>, not removed | -7 to -20% (one-sided) |
-| Beta spectrum shape (1st-forbidden unique vs allowed) | 9% |
+| Beta spectrum shape (validated against DECAY0) | <1% |
 | Crystal-SiPM gap, 0 -> 1 mm | 8% |
 | Source standoff (contact vs 6 mm) | 5% |
 | MC statistics | 2% |

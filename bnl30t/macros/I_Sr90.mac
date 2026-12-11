@@ -1,0 +1,43 @@
+# I_Sr90: VALIDATION -- DECAY0 Sr90 beta spectrum, otherwise identical to E.
+#
+# Run BOTH I_Sr90 and I_Y90 and combine 50/50 (secular equilibrium, one beta
+# per event) to compare against the analytic SPECTRUM[Sr90Y90] used in E.
+#
+# Writes I_Sr90.ntuple.root
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "BNL30T"
+/rat/db/set DETECTOR geo_file "BNL30T/practice.geo"
+
+# SiPM footprint: 6x6 mm face, matching HPK S13360-6075CS
+/rat/db/set PMT[lappd] width 3.0
+/rat/db/set PMT[lappd] thick 0.25
+/rat/db/set PMT[lappd] glass_thickness 0.01
+
+# Photon detection efficiency vs wavelength.  Datasheet HPK S13360-*075* curve.
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_option "wavelength"
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value1 [275,300,325,350,375,400,425,450,475,500,525,550,575,600,625,650,675,700,725,750,775,800,825,850,875,900]
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value2 [0.04,0.27,0.32,0.35,0.39,0.45,0.47,0.498,0.5,0.49,0.46,0.41,0.37,0.32,0.295,0.25,0.21,0.19,0.17,0.14,0.12,0.1,0.08,0.065,0.05,0.045]
+
+/run/initialize
+
+# No DAQ/trigger processor: every MC event is written untriggered, so the
+# 16 PE threshold is applied offline in analysis/analyze.py where it can be
+# iterated self-consistently against the light yield being measured.
+/rat/proc count
+/rat/procset update 1000
+/rat/proclast outntuple
+/rat/procset include_untriggered_events 1
+
+# ---- source ----
+/generator/add combo decay0:point:poisson
+# DECAY0 background/source mode -- independent, validated beta generator.
+# Note DECAY0 uses near-allowed shapes for both decays (SCorF tilts of
+# -0.032 for Sr90 and -0.0078 for Y90), NOT the first-forbidden unique
+# factor used in analysis/make_sr90_spectrum.py. This is the cross-check.
+/generator/vtx/set backg Sr90
+/generator/pos/set 0.0 -50.0 5.1
+
+/run/beamOn 15000
