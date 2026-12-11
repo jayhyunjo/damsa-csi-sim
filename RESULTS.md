@@ -1,0 +1,83 @@
+# Corrected CsI absolute light yield
+
+ratpac-two 2.3.0-29-g27966eb, Geant4 11.2.1. Seven configs, 30k events each
+(A: 4k, F: 15k). See CORRECTIONS.md for what was fixed and why.
+
+## Configuration to quote: E
+
+Sr-90/Y-90 beta spectrum (first-forbidden unique), isotropic emission, source
+resting on the crystal face, HPK S13360-6075CS datasheet PDE curve.
+
+    eta                        = 0.01238
+    <E_dep> above threshold    = 1.247 MeV
+    threshold                  = 16 PE at the MEASURED light-yield scale
+                                 (fixed-point iterated, not the sim's LY=3500)
+
+| crystal | <N_PE> | LY old | LY new |
+|---------|--------|--------|--------|
+| 4.1.2   | 28.41  | 2670   | 1841   |
+| 4.1.3   | 30.62  | 2878   | 2088   |
+| 4.1.4   | 33.71  | 3168   | 2453   |
+| 4.2.1   | 29.29  | 2753   | 1944   |
+| 4.2.2   | 30.20  | 2838   | 2035   |
+| 4.3.3   | 30.97  | 2911   | 2112   |
+| 4.3.4   | 31.51  | 2961   | 2184   |
+| 4.4.2   | 28.33  | 2663   | 1836   |
+| 4.4.4   | 29.63  | 2785   | 1966   |
+| **mean**|        | **2847** | **2051** |
+| rms     |        | 149    | 180    |
+
+## All configs
+
+| cfg | spectrum | direction | src z | PDE | eta | <E_dep>\|thr | LY 4.1.2 |
+|-----|----------|-----------|-------|-----|-----|------------|----------|
+| A | flat (original) | pencil | 11 mm | CS | 0.01250 | 1.528 | 1487 |
+| B | flat | isotropic | 11 mm | CS | 0.01186 | 1.477 | 1621 |
+| C | Sr-90/Y-90 | isotropic | 11 mm | CS | 0.01173 | 1.241 | 1952 |
+| D | Sr-90/Y-90 allowed | isotropic | 11 mm | CS | 0.01161 | 1.161 | 2108 |
+| E | Sr-90/Y-90 | isotropic | contact | CS | 0.01238 | 1.247 | 1841 |
+| F | Sr-90/Y-90 | isotropic | 11 mm | CS/2 | 0.00589 | 1.213 | 3974 |
+| G | diagnostic, PDE = 1 | isotropic | 11 mm | 1.0 | 0.03478 | - | - |
+
+## Validation
+
+1. **The old <E_dep> = 1.33 MeV is reproduced.** Config A cut at
+   16/(0.0080 x 3500) = 0.571 MeV gives 1.3439 MeV. So the old number was the
+   flat spectrum PLUS the threshold applied at the simulation's assumed light
+   yield instead of the measured one. Containment is 0.765, not 0.94.
+
+2. **eta factorises cleanly.** eta(C)/eta(F) = 1.990 for an exactly 2x PDE
+   change, so ratpac applies the PDE as a pure multiplicative factor -- no
+   hidden reflection double-count.
+
+3. **Photon transport is independently confirmed.** Config G (PDE forced to 1)
+   gives arrival = 0.03478; an independent analytic ray-trace predicts 0.0343,
+   agreeing to 1.4%. eta(C)/eta(G) = 0.337 vs the nominal emission-weighted
+   datasheet PDE of 0.314, agreeing to 7%.
+
+## Systematics (listed, not corrected)
+
+| source | rough size |
+|--------|-----------|
+| PDE digitisation on the 280-340 nm edge (+-30%) | 20% |
+| SiPM crosstalk present in <N_PE>, not removed | -7 to -20% (one-sided) |
+| Beta spectrum shape (1st-forbidden unique vs allowed) | 9% |
+| Crystal-SiPM gap, 0 -> 1 mm | 8% |
+| Source standoff (contact vs 6 mm) | 5% |
+| MC statistics | 2% |
+| CsI ABSLENGTH / RSLENGTH / Birks still EJ-230 + LAB+PPO placeholders | not quantified |
+| Crystal surface finish (Geant4 default polished) | not quantified |
+| Optical coupling (air gap assumed; grease would change eta a lot) | not quantified |
+
+Quadrature sum of the quantified two-sided terms: **24%**.
+
+56% of all DETECTED photons come from 280-340 nm, which is why the UV edge of
+the PDE curve dominates.
+
+## Caveat on the reference comparison
+
+The corrected 2051 +- ~490 ph/MeV sits below the 3200 +- 400 quoted on the old
+slides. Before calling that a discrepancy, check what integration gate that
+reference corresponds to: pure CsI has a fast UV component plus a much slower
+one, and a shaper that captures only the fast component should be compared
+against a fast-component number, not total light.

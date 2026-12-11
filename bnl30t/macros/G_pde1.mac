@@ -1,0 +1,55 @@
+# G: DIAGNOSTIC -- photon detection efficiency forced to 1.0 at all wavelengths
+#
+# This does NOT model a real device. With EFFICIENCY = 1 every photon that
+# reaches and is absorbed by the photocathode is counted, so
+#
+#     eta(G) = fraction of scintillation photons that ARRIVE at the photocathode
+#
+# and therefore
+#
+#     effective PDE = eta(C) / eta(G)
+#
+# If that ratio equals the nominal emission-weighted datasheet PDE (0.3139)
+# then ratpac applies the PDE directly, as a datasheet PDE should be applied.
+# If it is smaller, ratpac is charging an extra reflection loss on top of a
+# PDE that already includes reflection -- i.e. double counting.
+#
+# Otherwise identical to C_sr90.mac (Sr-90/Y-90 spectrum, isotropic, z=11mm).
+#
+# Batch. Writes G_pde1.ntuple.root
+#   source $RATPAC/ratpac.sh && rat -o G_pde1.ntuple.root macros/G_pde1.mac
+
+/glg4debug/glg4param omit_muon_processes  0.0
+/glg4debug/glg4param omit_hadronic_processes  0.0
+
+/rat/db/set DETECTOR experiment "BNL30T"
+/rat/db/set DETECTOR geo_file "BNL30T/practice.geo"
+
+# SiPM footprint: 6x6 mm face, matching HPK S13360-6075CS
+/rat/db/set PMT[lappd] width 3.0
+/rat/db/set PMT[lappd] thick 0.25
+/rat/db/set PMT[lappd] glass_thickness 0.01
+
+# Photon detection efficiency vs wavelength.  Datasheet HPK S13360-*075* curve.
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_option "wavelength"
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value1 [200,900]
+/rat/db/set OPTICS[photocathode_lappd] EFFICIENCY_value2 [1.0,1.0]
+
+/run/initialize
+
+# No DAQ/trigger processor: every MC event is written untriggered, so the
+# 16 PE threshold is applied offline in analysis/analyze.py where it can be
+# iterated self-consistently against the light yield being measured.
+/rat/proc count
+/rat/procset update 1000
+/rat/proclast outntuple
+/rat/procset include_untriggered_events 1
+
+# ---- source ----
+/generator/add combo spectrum:point:poisson
+# VertexGen_Spectrum: isotropic, KE sampled from SPECTRUM[Sr90Y90]
+# (see BNL30T/Sr90Y90.ratdb, built by analysis/make_sr90_spectrum.py)
+/generator/vtx/set e- Sr90Y90
+/generator/pos/set 0.0 -50.0 11.0
+
+/run/beamOn 30000
