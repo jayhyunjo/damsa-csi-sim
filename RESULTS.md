@@ -74,6 +74,47 @@ Quadrature sum of the quantified two-sided terms: **24%**.
 56% of all DETECTED photons come from 280-340 nm, which is why the UV edge of
 the PDE curve dominates.
 
+## Sensitivity to the unverified optical inputs
+
+Two inputs that nobody has measured dominate eta, and BOTH are one-directional:
+if the simulation collects more light than reality, the true LY is HIGHER.
+
+### CsI bulk absorption (macros H_abs*.mac, 6k events each)
+
+The 1200 mm currently in the file is an EJ-230 PLASTIC SCINTILLATOR placeholder.
+
+| ABSLENGTH | eta | rel | LY (9-crystal mean) |
+|-----------|---------|-------|------|
+| 2000 mm   | 0.01284 | 1.036 | 1978 |
+| 1200 mm   | 0.01239 | 1.000 | 2049 |
+| 400 mm    | 0.01166 | 0.941 | 2178 |
+| 150 mm    | 0.01055 | 0.852 | 2406 |
+| 60 mm     | 0.00937 | 0.756 | 2710 |
+
+Leverage is limited because the source sits 10 mm from the readout face, so
+most detected light travels only ~10-30 mm. Reaching 3200 by absorption alone
+would need ABSLENGTH ~30 mm, i.e. a visibly cloudy crystal.
+
+(Consistency check: H_abs1200, 6k events seed 999, gives eta = 0.01239 against
+E_sr90_contact, 30k events seed 12345, eta = 0.01238 -- agreement 1.001.)
+
+### Crystal-SiPM gap (analytic ray-trace, calibrated to ratpac)
+
+The 0.5 mm in the macro is simply where the PMT was placed; it was never measured.
+
+| gap | eta | LY |
+|-----|---------|------|
+| 0 mm   | 0.01217 | 2086 |
+| 0.5 mm | 0.01171 | 2168 |
+| 1 mm   | 0.01126 | 2255 |
+| 2 mm   | 0.00969 | 2620 |
+| 2.9 mm | 0.00793 | 3200 |
+| 4 mm   | 0.00633 | 4011 |
+
+A ~3 mm effective gap closes the entire gap to the reference on its own.
+A modest combination (1.5 mm gap + 150 mm absorption) already gives ~2700,
+before any allowance for real surface finish.
+
 ## Caveat on the reference comparison
 
 The corrected 2051 +- ~490 ph/MeV sits below the 3200 +- 400 quoted on the old
